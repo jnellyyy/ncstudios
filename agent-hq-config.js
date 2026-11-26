@@ -2,7 +2,7 @@
   "use strict";
   window.NCAgentConfig = Object.freeze({
     version:"1.0.0",
-    businessEmail:"ncstudio.weddings@gmail.com",
+    businessEmail:"janelle.lamptey@gmail.com",
     instagramHandle:"@ncstudiouk",
     enquiryEndpoint:"https://ncstudiouk.co.uk/api/enquiries",
     outboundMode:"draft-only",

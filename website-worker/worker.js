@@ -125,7 +125,7 @@ async function handleEnquiryRequest(request, env, url) {
   const action = url.searchParams.get("action") || "list";
 
   if (request.method === "GET" && action === "status") {
-    return enquiryCors(json({ ready: true, storage: "r2", businessEmail: "ncstudio.weddings@gmail.com" }), origin);
+    return enquiryCors(json({ ready: true, storage: "r2", businessEmail: "janelle.lamptey@gmail.com" }), origin);
   }
 
   if (request.method === "GET" && action === "list") {

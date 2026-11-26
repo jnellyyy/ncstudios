@@ -4,7 +4,7 @@
   root.NCAgentHQCore=api;
 })(typeof window!=="undefined"?window:globalThis,function(){
   "use strict";
-  const BUSINESS_EMAIL="ncstudio.weddings@gmail.com";
+  const BUSINESS_EMAIL="janelle.lamptey@gmail.com";
   const INSTAGRAM="@ncstudiouk";
 
   function text(value){return String(value||"").trim();}

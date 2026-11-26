@@ -8,7 +8,7 @@ const core = require(path.join(root,"agent-hq-core.js"));
 
 test("Agent HQ only accepts the dedicated NC Studio business identities",()=>{
   const email = core.canQueueDispatch([],{
-    channel:"email",sender:"ncstudio.weddings@gmail.com",recipient:"client@example.com",
+    channel:"email",sender:"janelle.lamptey@gmail.com",recipient:"client@example.com",
     templateId:"enquiry-reply",projectId:"p1",version:"1",requiresApproval:true,mode:"draft"
   });
   assert.equal(email.ok,true);
@@ -29,20 +29,20 @@ test("Agent HQ only accepts the dedicated NC Studio business identities",()=>{
 
 test("external communications stay draft-only and require approval",()=>{
   const live = core.canQueueDispatch([],{
-    channel:"email",sender:"ncstudio.weddings@gmail.com",recipient:"client@example.com",
+    channel:"email",sender:"janelle.lamptey@gmail.com",recipient:"client@example.com",
     templateId:"balance",projectId:"p1",version:"1",requiresApproval:true,mode:"send"
   });
   assert.equal(live.ok,false);
 
   const noApproval = core.canQueueDispatch([],{
-    channel:"email",sender:"ncstudio.weddings@gmail.com",recipient:"client@example.com",
+    channel:"email",sender:"janelle.lamptey@gmail.com",recipient:"client@example.com",
     templateId:"balance",projectId:"p1",version:"1",requiresApproval:false,mode:"draft"
   });
   assert.equal(noApproval.ok,false);
 });
 
 test("duplicate communications are blocked by a stable dispatch key",()=>{
-  const action={channel:"email",sender:"ncstudio.weddings@gmail.com",recipient:"client@example.com",templateId:"contract",projectId:"p1",version:"2",requiresApproval:true,mode:"draft"};
+  const action={channel:"email",sender:"janelle.lamptey@gmail.com",recipient:"client@example.com",templateId:"contract",projectId:"p1",version:"2",requiresApproval:true,mode:"draft"};
   const first=core.canQueueDispatch([],action);
   assert.equal(first.ok,true);
   const second=core.canQueueDispatch([{dedupeKey:first.dedupeKey,status:"sent"}],action);
@@ -74,8 +74,8 @@ test("the Worker keeps a durable deduplicated R2 enquiry inbox",()=>{
 
 test("Supabase setup uses the business login and creates dispatch protection",()=>{
   const source=fs.readFileSync(path.join(root,"supabase-secure-setup.sql"),"utf8");
-  assert.match(source,/ncstudio\.weddings@gmail\.com/);
+  assert.match(source,/janelle\.lamptey@gmail\.com/);
   assert.match(source,/agent_dispatch_log/);
   assert.match(source,/dedupe_key text not null unique/);
-  assert.doesNotMatch(source,/janelle\.lamptey@gmail\.com/);
+  assert.doesNotMatch(source,/ncstudio\.weddings@gmail\.com/);
 });

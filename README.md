@@ -77,7 +77,7 @@ The public website keeps the local `supabase-js.js` browser library only as a lo
 
 Agent HQ is deliberately draft-only. External email or Instagram actions must use the approved business identities and require Janelle's approval before dispatch:
 
-- Email: `ncstudio.weddings@gmail.com`
+- Email: `janelle.lamptey@gmail.com` (currently approved for NC Studio operations)
 - Instagram: `@ncstudiouk`
 - Google Drive: approved contract templates only
 

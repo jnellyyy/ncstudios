@@ -1,7 +1,7 @@
 -- NC Studio secure Supabase setup
 -- Before running:
 -- 1. Create your login user in Supabase > Authentication > Users.
--- 2. Create ncstudio.weddings@gmail.com as the dedicated business login.
+-- 2. Create janelle.lamptey@gmail.com as the approved NC Studio login.
 
 begin;
 
@@ -16,7 +16,7 @@ declare
 begin
   select id into business_user_id
   from auth.users
-  where lower(email) = lower('ncstudio.weddings@gmail.com')
+  where lower(email) = lower('janelle.lamptey@gmail.com')
   limit 1;
 
   if business_user_id is null then
@@ -137,7 +137,7 @@ insert into public.agent_connections (provider, account_identifier, status)
 values
   ('supabase', 'nc-studio-project', 'configured'),
   ('cloudflare', 'ncstudios', 'configured'),
-  ('gmail', 'ncstudio.weddings@gmail.com', 'authorisation-required'),
+  ('gmail', 'janelle.lamptey@gmail.com', 'authorisation-required'),
   ('instagram', '@ncstudiouk', 'authorisation-required'),
   ('google-drive', 'approved-contract-templates-only', 'authorisation-required')
 on conflict (provider) do update
