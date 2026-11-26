@@ -29,6 +29,7 @@
   const MESSAGES_KEY = "ncstudios_messages_v1";
   const PUBLIC_ENQUIRY_PREFIX = "website_enquiry_";
   const PUBLIC_MESSAGE_PREFIX = "website_message_";
+  const ENQUIRY_API = "https://ncstudiouk.co.uk/api/enquiries";
   const RELOAD_FLAG_PREFIX = "nc_sync_reloaded_";
   const SAVE_DELAY = 250;
 
@@ -485,6 +486,54 @@
     return newBookings.length > 0 || importedLegacy;
   }
 
+  async function importWorkerEnquiries(){
+    const session = await getSession();
+    if(!session || !session.access_token){
+      return false;
+    }
+
+    let response;
+    try{
+      response = await fetch(ENQUIRY_API + "?action=list",{
+        headers:{authorization:"Bearer " + session.access_token}
+      });
+    }catch(error){
+      console.warn("NC Sync: Cloudflare enquiry inbox is unavailable",error);
+      return false;
+    }
+
+    if(!response.ok){
+      console.warn("NC Sync: Cloudflare enquiry inbox returned",response.status);
+      return false;
+    }
+
+    const payload = await response.json();
+    const rows = Array.isArray(payload.enquiries) ? payload.enquiries : [];
+    const incoming = rows.map(normalisePublicEnquiry).filter(Boolean);
+    const newBookings = mergeNewItems(BOOKINGS_KEY,incoming);
+
+    if(newBookings.length){
+      await saveKeyToSupabase(BOOKINGS_KEY);
+    }
+
+    const importedIds = rows.map(row=>row && row.id).filter(Boolean);
+    if(importedIds.length){
+      const cleanup = await fetch(ENQUIRY_API + "?action=mark-imported",{
+        method:"POST",
+        headers:{
+          authorization:"Bearer " + session.access_token,
+          "content-type":"application/json"
+        },
+        body:JSON.stringify({ids:importedIds})
+      });
+      if(!cleanup.ok){
+        console.warn("NC Sync: Cloudflare enquiries could not be marked imported",cleanup.status);
+      }
+    }
+
+    return newBookings.length > 0;
+  }
+
   async function importLegacyPublicEnquiries(){
     const response = await window.ncSupabase
       .from(STORAGE_TABLE)
@@ -730,6 +779,11 @@
       changed = true;
     }
 
+    const importedWorkerEnquiries = await importWorkerEnquiries();
+    if(importedWorkerEnquiries){
+      changed = true;
+    }
+
     const importedPublicMessages = await importPublicMessages();
     if(importedPublicMessages){
       changed = true;
@@ -779,6 +833,7 @@
     saveKeyToSupabase:saveKeyToSupabase,
     loadKeyFromSupabase:loadKeyFromSupabase,
     importPublicEnquiries:importPublicEnquiries,
+    importWorkerEnquiries:importWorkerEnquiries,
     importPublicMessages:importPublicMessages,
     pullAllFromSupabase:pullAllFromSupabase,
     pushAllLocalToSupabase:pushAllLocalToSupabase,

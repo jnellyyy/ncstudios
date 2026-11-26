@@ -1,7 +1,15 @@
 const SUPABASE_URL = "https://qimgavpfscpnlsbxjhbk.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_CIR45TS0FmiV_RiQZBqhfg_-mDFUqT7";
 const META_PREFIX = "_nc/client-vault";
+const ENQUIRY_PREFIX = "_nc/enquiries";
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+const ALLOWED_APP_ORIGINS = new Set([
+  "https://ncstudiouk.co.uk",
+  "https://www.ncstudiouk.co.uk",
+  "https://app.ncstudiouk.co.uk",
+  "http://127.0.0.1:4173",
+  "http://127.0.0.1:8765"
+]);
 const DELIVERY_CATEGORIES = [
   "Details & Decor",
   "Getting Ready",
@@ -34,6 +42,10 @@ export default {
     try {
       const url = new URL(request.url);
 
+      if (url.pathname === "/api/enquiries") {
+        return await handleEnquiryRequest(request, env, url);
+      }
+
       if (url.pathname === "/api/client-vault") {
         return await handleAdminRequest(request, env, url);
       }
@@ -53,6 +65,235 @@ export default {
     }
   }
 };
+
+async function handleEnquiryRequest(request, env, url) {
+  const origin = request.headers.get("origin") || "";
+  if (request.method === "OPTIONS") {
+    return enquiryCors(new Response(null, { status: 204 }), origin);
+  }
+
+  const bucketError = requireBucket(env);
+  if (bucketError) return enquiryCors(bucketError, origin);
+
+  if (request.method === "POST" && !url.searchParams.get("action")) {
+    if (origin && !ALLOWED_APP_ORIGINS.has(origin)) {
+      return enquiryCors(json({ error: "This enquiry origin is not allowed." }, 403), origin);
+    }
+
+    const contentLength = Number(request.headers.get("content-length") || 0);
+    if (contentLength > 32_000) return enquiryCors(json({ error: "That enquiry is too large." }, 413), origin);
+    const body = await readJson(request);
+    if (cleanText(body.companyWebsite, 200)) {
+      return enquiryCors(json({ saved: true, duplicate: false }, 202), origin);
+    }
+
+    const rateLimit = await enforceEnquiryRateLimit(request, env.CLIENT_DELIVERIES);
+    if (!rateLimit.ok) {
+      return enquiryCors(json({ error: "Too many attempts. Please wait a few minutes and try again." }, 429), origin);
+    }
+
+    const validation = validateEnquiry(body);
+    if (!validation.ok) return enquiryCors(json({ error: validation.error }, 400), origin);
+
+    const fingerprint = await enquiryFingerprint(validation.data);
+    const id = `enquiry_${fingerprint.slice(0, 32)}`;
+    const key = `${ENQUIRY_PREFIX}/${id}.json`;
+    const existing = await env.CLIENT_DELIVERIES.get(key);
+    if (existing) {
+      return enquiryCors(json({ saved: true, duplicate: true, enquiryId: id }, 200), origin);
+    }
+
+    const now = new Date().toISOString();
+    const booking = buildEnquiryBooking(id, validation.data, now);
+    const record = {
+      id,
+      data: booking,
+      status: "new",
+      submissionHash: fingerprint,
+      importedAt: "",
+      createdAt: now,
+      updatedAt: now
+    };
+    await putJson(env.CLIENT_DELIVERIES, key, record);
+
+    const mirror = await mirrorEnquiryToSupabase(env, record);
+    return enquiryCors(json({ saved: true, duplicate: false, enquiryId: id, mirrored: mirror.ok }, 201), origin);
+  }
+
+  const admin = await verifyAdmin(request);
+  if (!admin.ok) return enquiryCors(admin.response, origin);
+  const action = url.searchParams.get("action") || "list";
+
+  if (request.method === "GET" && action === "status") {
+    return enquiryCors(json({ ready: true, storage: "r2", businessEmail: "ncstudio.weddings@gmail.com" }), origin);
+  }
+
+  if (request.method === "GET" && action === "list") {
+    const enquiries = await listStoredEnquiries(env.CLIENT_DELIVERIES);
+    return enquiryCors(json({ enquiries }), origin);
+  }
+
+  if (request.method === "POST" && action === "mark-imported") {
+    const body = await readJson(request);
+    const ids = Array.isArray(body.ids) ? body.ids.map(value => cleanText(value, 80)).filter(Boolean).slice(0, 100) : [];
+    const importedAt = new Date().toISOString();
+    for (const id of ids) {
+      const key = `${ENQUIRY_PREFIX}/${id}.json`;
+      const object = await env.CLIENT_DELIVERIES.get(key);
+      if (!object) continue;
+      const record = await object.json();
+      record.status = "imported";
+      record.importedAt = importedAt;
+      record.updatedAt = importedAt;
+      await putJson(env.CLIENT_DELIVERIES, key, record);
+    }
+    return enquiryCors(json({ updated: ids.length }), origin);
+  }
+
+  return enquiryCors(json({ error: "Unknown enquiry action." }, 404), origin);
+}
+
+function validateEnquiry(body) {
+  const data = {
+    fullName: cleanText(body.fullName, 120),
+    partnerName: cleanText(body.partnerName, 120),
+    email: cleanText(body.email, 180).toLowerCase(),
+    phone: cleanText(body.phone, 60),
+    eventType: cleanText(body.eventType, 100),
+    eventDate: cleanDate(body.eventDate),
+    venue: cleanText(body.venue, 180),
+    guestCount: cleanText(body.guestCount, 40),
+    packageInterest: cleanText(body.packageInterest, 100),
+    budget: cleanText(body.budget, 80),
+    instagram: cleanText(body.instagram, 100),
+    message: cleanText(body.message, 4000)
+  };
+  if (!data.fullName || !data.eventType || !data.eventDate || !data.message) {
+    return { ok: false, error: "Name, event type, date and message are required." };
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+    return { ok: false, error: "Add a valid email address." };
+  }
+  return { ok: true, data };
+}
+
+async function enquiryFingerprint(data) {
+  const stable = [data.email, data.eventDate, data.eventType, data.fullName, data.message]
+    .map(value => String(value || "").toLowerCase().replace(/\s+/g, " ").trim())
+    .join("|");
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(stable));
+  return [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, "0")).join("");
+}
+
+async function enforceEnquiryRateLimit(request, bucket) {
+  const address = cleanText(request.headers.get("cf-connecting-ip"), 80);
+  if (!address) return { ok: true };
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`nc-enquiry:${address}`));
+  const hash = [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, "0")).join("").slice(0, 32);
+  const key = `${ENQUIRY_PREFIX}/_rate/${hash}.json`;
+  const now = Date.now();
+  const windowMs = 15 * 60 * 1000;
+  const existing = await bucket.get(key);
+  let state = existing ? await existing.json() : { windowStartedAt: now, count: 0 };
+  if (!Number.isFinite(state.windowStartedAt) || now - state.windowStartedAt >= windowMs) {
+    state = { windowStartedAt: now, count: 0 };
+  }
+  state.count = Number(state.count || 0) + 1;
+  state.updatedAt = new Date(now).toISOString();
+  await putJson(bucket, key, state);
+  return { ok: state.count <= 6 };
+}
+
+function buildEnquiryBooking(id, data, now) {
+  const notes = [
+    "website enquiry",
+    `email: ${data.email}`,
+    `phone: ${data.phone || "not provided"}`,
+    `event type: ${data.eventType}`,
+    `partner/client name: ${data.partnerName || "not provided"}`,
+    `guest count: ${data.guestCount || "not provided"}`,
+    `package interest: ${data.packageInterest || "not sure yet"}`,
+    `budget: ${data.budget || "not provided"}`,
+    `instagram: ${data.instagram || "not provided"}`,
+    "",
+    "message:",
+    data.message,
+    "",
+    `submitted: ${now}`
+  ].join("\n");
+  return {
+    id,
+    clientName: data.fullName,
+    eventName: `${data.eventType} enquiry`,
+    eventDate: data.eventDate,
+    status: "enquiry",
+    pipelineStage: "enquiry",
+    packagePrice: 0,
+    depositPaid: 0,
+    location: data.venue,
+    nextAction: "reply to website enquiry",
+    notes,
+    source: "website",
+    contactEmail: data.email,
+    contactPhone: data.phone,
+    updatedAt: now,
+    createdAt: now
+  };
+}
+
+async function mirrorEnquiryToSupabase(env, record) {
+  const key = env.SUPABASE_SERVICE_ROLE_KEY || SUPABASE_ANON_KEY;
+  const url = env.SUPABASE_URL || SUPABASE_URL;
+  try {
+    const response = await fetch(`${url}/rest/v1/website_enquiries`, {
+      method: "POST",
+      headers: {
+        apikey: key,
+        authorization: `Bearer ${key}`,
+        "content-type": "application/json",
+        prefer: "resolution=ignore-duplicates,return=minimal"
+      },
+      body: JSON.stringify({
+        id: record.id,
+        data: record.data,
+        status: record.status,
+        created_at: record.createdAt,
+        updated_at: record.updatedAt
+      })
+    });
+    return { ok: response.ok, status: response.status };
+  } catch (error) {
+    console.error("NC enquiry Supabase mirror failed", error);
+    return { ok: false, status: 0 };
+  }
+}
+
+async function listStoredEnquiries(bucket) {
+  const output = [];
+  let cursor;
+  do {
+    const page = await bucket.list({ prefix: `${ENQUIRY_PREFIX}/enquiry_`, cursor, limit: 250 });
+    for (const item of page.objects) {
+      const object = await bucket.get(item.key);
+      if (!object) continue;
+      const record = await object.json();
+      if (record.status !== "imported") output.push(record);
+    }
+    cursor = page.truncated ? page.cursor : undefined;
+  } while (cursor);
+  return output.sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+}
+
+function enquiryCors(response, origin) {
+  const headers = new Headers(response.headers);
+  if (origin && ALLOWED_APP_ORIGINS.has(origin)) {
+    headers.set("access-control-allow-origin", origin);
+    headers.set("vary", "origin");
+  }
+  headers.set("access-control-allow-methods", "GET, POST, OPTIONS");
+  headers.set("access-control-allow-headers", "authorization, content-type, idempotency-key");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
 
 async function handleAdminRequest(request, env, url) {
   const bucketError = requireBucket(env);

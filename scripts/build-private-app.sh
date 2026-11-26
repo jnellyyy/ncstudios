@@ -24,6 +24,11 @@ copy_optional_file() {
 }
 
 copy_file "admin.html"
+copy_file "agent-hq.html"
+copy_file "agent-hq.css"
+copy_file "agent-hq-config.js"
+copy_file "agent-hq-core.js"
+copy_file "agent-hq.js"
 copy_file "app-readable.css"
 copy_file "app-unified.css"
 copy_file "bookings.html"

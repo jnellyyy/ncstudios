@@ -1,0 +1,31 @@
+:root{--agent-bg:#101010;--agent-panel:#191919;--agent-panel-2:#202020;--agent-line:#343432;--agent-text:#f4f3ef;--agent-muted:#aaa9a4;--agent-gold:#d8b76e;--agent-green:#91bcab}
+*{box-sizing:border-box;letter-spacing:0}
+body.agent-page{margin:0;min-height:100svh;background:var(--agent-bg);color:var(--agent-text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.agent-shell{width:min(1380px,100%);margin:auto;padding:34px 36px 100px}
+.agent-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:0 0 24px;border-bottom:1px solid var(--agent-line)}
+.agent-hero h1,.agent-section-head h2{margin:4px 0;color:var(--agent-text);font-size:34px;line-height:1.05}
+.agent-hero p,.agent-panel p{margin:4px 0;color:var(--agent-muted)}
+.kicker{margin:0;color:var(--agent-gold)!important;font-size:11px;text-transform:uppercase}
+.agent-actions{display:flex;gap:8px;flex-wrap:wrap}
+.agent-page button{min-height:42px;padding:9px 13px;border:1px solid var(--agent-gold);border-radius:6px;background:var(--agent-gold);color:#151410;font:600 13px inherit;cursor:pointer}
+.agent-page button.secondary{border-color:var(--agent-line);background:var(--agent-panel);color:var(--agent-text)}
+.agent-alert{display:flex;align-items:flex-start;gap:12px;margin:16px 0;padding:14px;border:1px solid rgba(216,183,110,.42);border-radius:8px;background:#1d1b17}
+.agent-alert p{margin:2px 0 0;color:var(--agent-muted)}
+.agent-dot{width:9px;height:9px;margin-top:6px;border-radius:50%;background:var(--agent-gold);box-shadow:0 0 14px rgba(216,183,110,.7);flex:none}
+.agent-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:16px 0}
+.agent-stat{min-height:88px;padding:14px;border:1px solid var(--agent-line);border-radius:8px;background:var(--agent-panel)}
+.agent-stat span{display:block;color:var(--agent-muted);font-size:11px}.agent-stat strong{display:block;margin-top:8px;font-size:24px}
+.agent-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(310px,.7fr);gap:14px}
+.agent-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}.agent-section-head h2{font-size:21px}
+.agent-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.agent-card,.agent-panel{padding:16px;border:1px solid var(--agent-line);border-radius:8px;background:var(--agent-panel)}
+.agent-card:first-child{grid-column:1/-1}.agent-card-top{display:flex;justify-content:space-between;gap:12px}.agent-card h3{margin:0;font-size:16px}.agent-card p{min-height:42px;color:var(--agent-muted)}
+.agent-chip{padding:4px 7px;border:1px solid var(--agent-line);border-radius:999px;color:var(--agent-muted);font-size:10px;white-space:nowrap}.agent-chip.ready{border-color:rgba(145,188,171,.5);color:var(--agent-green)}
+.agent-metric{display:flex;align-items:end;justify-content:space-between;padding-top:12px;border-top:1px solid var(--agent-line)}.agent-metric strong{font-size:24px}.agent-metric span{color:var(--agent-muted);font-size:11px}
+.agent-side{display:grid;gap:14px;align-content:start}.connection-list,.test-results{display:grid;gap:8px}
+.connection-row,.test-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--agent-line);border-radius:6px;background:var(--agent-panel-2)}
+.connection-row small{display:block;color:var(--agent-muted)}.connection-state{font-size:11px;color:var(--agent-gold);text-align:right}.connection-state.ready{color:var(--agent-green)}
+.test-row strong{font-size:13px}.test-row span{color:var(--agent-green)}.test-row.failed span{color:#d89489}
+.agent-toast{position:fixed;right:20px;bottom:20px;z-index:99;max-width:360px;padding:12px 14px;border:1px solid var(--agent-line);border-radius:7px;background:#202020;color:var(--agent-text);opacity:0;transform:translateY(8px);pointer-events:none;transition:.18s}.agent-toast.show{opacity:1;transform:none}
+@media(max-width:900px){.agent-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.agent-layout{grid-template-columns:1fr}}
+@media(max-width:700px){.agent-shell{padding:18px 14px 96px}.agent-hero{align-items:flex-start;flex-direction:column}.agent-hero h1{font-size:28px}.agent-actions{width:100%}.agent-actions button{flex:1}.agent-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.agent-cards{grid-template-columns:1fr}.agent-card:first-child{grid-column:auto}}

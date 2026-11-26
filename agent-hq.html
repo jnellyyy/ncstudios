@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Agent HQ | NC Studio</title>
+<link rel="manifest" href="site.webmanifest">
+<link rel="icon" href="icon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="app-readable.css?v=app-bw-1">
+<link rel="stylesheet" href="agent-hq.css?v=1">
+<meta name="theme-color" content="#101010">
+</head>
+<body class="agent-page">
+<div class="app-shell agent-shell">
+  <header class="agent-hero">
+    <div><p class="kicker">Business operations</p><h1>Agent HQ</h1><p>One place to catch enquiries, prepare the next steps and keep every client moving.</p></div>
+    <div class="agent-actions"><button id="importEnquiries" type="button">Import enquiries</button><button id="runChecks" class="secondary" type="button">Run checks</button></div>
+  </header>
+
+  <section class="agent-alert" aria-live="polite"><span class="agent-dot"></span><div><strong>Draft-only protection is on</strong><p>Agents can prepare work. Nothing is emailed, published or sent to a client without your approval.</p></div></section>
+
+  <main>
+    <section id="agentStats" class="agent-stats" aria-label="Business workflow summary"></section>
+    <section class="agent-layout">
+      <div>
+        <div class="agent-section-head"><div><p class="kicker">Your team</p><h2>Active agents</h2></div></div>
+        <div id="agentCards" class="agent-cards"></div>
+      </div>
+      <aside class="agent-side">
+        <section class="agent-panel"><div class="agent-section-head"><div><p class="kicker">Account safety</p><h2>Connections</h2></div></div><div id="connectionList" class="connection-list"></div></section>
+        <section class="agent-panel"><div class="agent-section-head"><div><p class="kicker">Before go-live</p><h2>Workflow test</h2></div><button id="testWorkflow" class="secondary" type="button">Test</button></div><div id="testResults" class="test-results"><p>No test has run yet.</p></div></section>
+      </aside>
+    </section>
+  </main>
+</div>
+<div id="agentToast" class="agent-toast" role="status" aria-live="polite"></div>
+<script src="supabase-js.js"></script>
+<script src="supabase-config.js?v=nc-fixed-1"></script>
+<script src="nc-supabase-sync.js?v=nc-agent-1"></script>
+<script src="agent-hq-config.js?v=1"></script>
+<script src="agent-hq-core.js?v=1"></script>
+<script src="agent-hq.js?v=1"></script>
+<script src="register-sw.js?v=nc-off-1"></script>
+<script src="app-mobile-nav.js?v=app-2"></script>
+</body>
+</html>

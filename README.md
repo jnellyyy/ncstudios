@@ -17,6 +17,7 @@ Domain: `ncstudiouk.co.uk`
 - `studio-assistant.html` redirects older bookmarks to the pipeline. The PA interface and automation scripts are retired.
 - `content.html` tracks posting permission, portfolio selections, reel ideas, captions and post dates.
 - `wedding-funds.html` protects rental money and assigns incoming wedding payments.
+- `agent-hq.html` is the private control room for enquiry, booking, contract, payment and content agents.
 
 Do not copy website client-delivery code into the root app pages. Do not publish the root app folder as the public website.
 
@@ -60,17 +61,29 @@ Do not put the Supabase service-role key in browser files. The browser uses the 
 
 ## Website enquiries
 
-The public enquiry form saves each submission as an incoming website enquiry using:
+The public enquiry form posts to the Cloudflare Worker at `/api/enquiries`. The Worker validates and de-duplicates the submission, stores the durable inbox copy in the private `CLIENT_DELIVERIES` R2 bucket, then mirrors it to Supabase when available.
 
-- Table: `app_storage`
-- App key prefix: `website_enquiry_`
-- Status: `enquiry`
+- R2 prefix: `_nc/enquiries/`
+- Supabase mirror: `website_enquiries`
+- Pipeline status: `enquiry`
 
-When the studio app opens, `nc-supabase-sync.js` imports those incoming website enquiries into the main bookings list at `ncstudios_bookings_v1`.
+When the studio app opens, `nc-supabase-sync.js` imports both inbox copies into the main bookings list at `ncstudios_bookings_v1` and merges by enquiry ID. This keeps the record recoverable if either Cloudflare or Supabase is temporarily unavailable without creating two bookings.
 
 Each website enquiry is saved with the client's name, event type, date, location and contact details inside the booking notes.
 
-The public website uses the local `supabase-js.js` browser library so the enquiry form does not depend on a third-party CDN at page load.
+The public website keeps the local `supabase-js.js` browser library only as a local-preview fallback. Production enquiries do not expose a service-role key in the browser.
+
+## Agent HQ safety
+
+Agent HQ is deliberately draft-only. External email or Instagram actions must use the approved business identities and require Janelle's approval before dispatch:
+
+- Email: `ncstudio.weddings@gmail.com`
+- Instagram: `@ncstudiouk`
+- Google Drive: approved contract templates only
+
+`supabase-secure-setup.sql` creates admin-only connection, action, dispatch, contract-template and workflow-test tables. `agent_actions.dedupe_key` and `agent_dispatch_log.dedupe_key` prevent the same approved communication from being sent twice.
+
+Keep `SUPABASE_SERVICE_ROLE_KEY` as a Cloudflare Worker secret only. Never add it to HTML, JavaScript, GitHub, or Cloudflare public variables. Gmail, Instagram and Google Drive remain disconnected until the business accounts are explicitly authorised.
 
 ## Hosting with your domain
 

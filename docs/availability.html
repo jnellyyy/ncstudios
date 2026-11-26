@@ -654,6 +654,7 @@ textarea:focus{
 <script>
 (function(){
   const ENQUIRIES_TABLE = "website_enquiries";
+  const ENQUIRY_ENDPOINT = "/api/enquiries";
 
   const form = document.getElementById("enquiryForm");
   const statusEl = document.querySelector("[data-form-status]");
@@ -770,18 +771,43 @@ textarea:focus{
     }
   }
 
+  async function submitEnquiry(data){
+    const response = await fetch(ENQUIRY_ENDPOINT,{
+      method:"POST",
+      headers:{"content-type":"application/json"},
+      body:JSON.stringify(data)
+    });
+
+    if(response.ok){
+      return response.json();
+    }
+
+    // A file:// or simple local preview has no Cloudflare Worker. Keep the
+    // existing Supabase route only for that development case.
+    if(location.protocol === "file:" || location.hostname === "localhost" || location.hostname === "127.0.0.1"){
+      await saveBooking(buildBooking(data));
+      return {saved:true,fallback:true};
+    }
+
+    let message = "This enquiry could not be saved.";
+    try{
+      const result = await response.json();
+      if(result && result.error){
+        message = result.error;
+      }
+    }catch(error){
+      console.warn("Could not read enquiry response",error);
+    }
+    throw new Error(message);
+  }
+
   form.addEventListener("submit",async function(event){
     event.preventDefault();
 
     const formData = new FormData(form);
 
-    if(value(formData,"companyWebsite")){
-      form.reset();
-      setStatus("thank you. Your enquiry has been received.","success");
-      return;
-    }
-
     const data = {
+      companyWebsite:value(formData,"companyWebsite"),
       fullName:value(formData,"fullName"),
       partnerName:value(formData,"partnerName"),
       email:value(formData,"email"),
@@ -805,7 +831,7 @@ textarea:focus{
     setStatus("sending your enquiry...");
 
     try{
-      await saveBooking(buildBooking(data));
+      await submitEnquiry(data);
       form.reset();
       document.querySelectorAll(".calendarDay.is-selected").forEach(function(day){
         day.classList.remove("is-selected");

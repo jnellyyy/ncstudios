@@ -9,7 +9,7 @@
   const groups = [
     {title:"Client work",links:[["Bookings","bookings.html"],["Contacts","clients.html"],["Consultations","consultations.html"],["Contracts & admin","admin.html"],["Client vault","https://ncstudiouk.co.uk/client-vault.html"],["Templates","templates.html"]]},
     {title:"Shoot day",links:[["Shot lists","shot-lists.html"],["Call sheets","call-sheet.html"],["Timeline","timeline.html"],["Camera settings","shoot-settings.html"],["Gear","gear.html"]]},
-    {title:"Business",links:[["Tasks","lists.html"],["Editing & delivery","delivery.html"],["Funds roadmap","wedding-funds.html"],["Buy list","buy-list.html"],["Quick notes","quick-capture.html"],["Content","content.html"]]}
+    {title:"Business",links:[["Agent HQ","agent-hq.html"],["Tasks","lists.html"],["Editing & delivery","delivery.html"],["Funds roadmap","wedding-funds.html"],["Buy list","buy-list.html"],["Quick notes","quick-capture.html"],["Content","content.html"]]}
   ];
   const icon = name => '<i data-lucide="'+name+'" aria-hidden="true"></i>';
   const routeName = () => location.pathname.split("/").pop().replace(/\.html$/,"");
