@@ -431,6 +431,11 @@
     .content p.lead { max-width: 760px; color: #27241f; font-size: clamp(18px, 2.4vw, 25px); line-height: 1.45; }
     .meta { color: #7c7467; font-size: 9px; line-height: 1.6; }
 
+    .collection-heading { padding-top: 34px; padding-bottom: 25px; border-top: 1px solid var(--line); }
+    .collection-heading:first-of-type { padding-top: 0; border-top: 0; }
+    .collection-heading h3 { margin: 0 0 8px; font-size: clamp(25px, 3.8vw, 42px); line-height: 1; letter-spacing: -.035em; }
+    .collection-heading p { max-width: 680px; margin-bottom: 0; }
+
     .tag-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 18px 0 0; }
     .tag { padding: 7px 9px; border: 1px solid #c8bdad; border-radius: 999px; color: #574f44; background: rgba(255,255,255,.5); font-size: 8px; }
 
@@ -523,6 +528,12 @@
     .photo-wall img { width: 100%; height: 100%; min-height: inherit; object-fit: cover; transition: transform .6s ease; }
     .photo-wall figure:hover img { transform: scale(1.025); }
     .photo-wall figcaption { position: absolute; inset: auto 0 0; padding: 34px 14px 13px; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.72)); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    .graduation-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .graduation-wall figure,
+    .graduation-wall figure.narrow,
+    .graduation-wall figure.wide,
+    .graduation-wall figure.full { grid-column: auto; min-height: 0; aspect-ratio: 2 / 3; }
+    .graduation-wall figure:last-child { grid-column: 2; }
 
     .about-layout { display: grid; grid-template-columns: minmax(220px,.8fr) 1.2fr; gap: clamp(24px, 5vw, 64px); align-items: center; }
     .about-layout img { width: 100%; max-height: 570px; object-fit: cover; border-radius: 12px; }
@@ -614,6 +625,11 @@
       .photo-wall { grid-template-columns: 1fr; }
       .photo-wall figure, .photo-wall figure.wide, .photo-wall figure.narrow, .photo-wall figure.full { grid-column: 1; min-height: 330px; }
       .photo-wall figure.tall { min-height: 440px; }
+      .graduation-wall figure,
+      .graduation-wall figure.narrow,
+      .graduation-wall figure.wide,
+      .graduation-wall figure.full,
+      .graduation-wall figure:last-child { grid-column: 1; min-height: 0; }
       .media-card:first-child, .media-card.is-featured { grid-column: auto; }
       .poster-grid { gap: 28px; }
       .about-layout { display: block; }
@@ -844,20 +860,35 @@
       </header>
       <div class="window-body">
         <div class="content">
-          <p class="eyebrow" style="color:#886820">Maternity · babies · families · graduations</p>
-          <h2>Not every milestone needs a stage.</h2>
-          <p class="lead">Some stories happen at home, in a studio or on the steps after graduation. These sessions are directed enough to feel considered and relaxed enough to stay personal.</p>
-          <div class="tag-row"><span class="tag">Maternity</span><span class="tag">Family</span><span class="tag">Baby milestones</span><span class="tag">Graduation</span></div>
+          <p class="eyebrow" style="color:#886820">Graduations · maternity · babies · families</p>
+          <h2>Milestones deserve the full story.</h2>
+          <p class="lead">The portraits matter, but so do the people beside you, the movement and the moments between poses. These galleries hold the whole feeling of what changed.</p>
+          <div class="tag-row"><span class="tag">Graduation</span><span class="tag">Maternity</span><span class="tag">Family</span><span class="tag">Baby milestones</span></div>
+        </div>
+        <div class="content collection-heading">
+          <p class="eyebrow" style="color:#886820">Graduation collection · selected gallery</p>
+          <h3>The ceremony, the portraits and the release.</h3>
+          <p>Seven frames from two graduation stories, moving from quiet portraiture to the people and energy around the day.</p>
+        </div>
+        <div class="photo-wall graduation-wall">
+          <figure><img src="assets/portfolio/graduation-portrait.jpg" alt="Graduate smiling while holding her degree scroll" loading="lazy"><figcaption>Graduation · the achievement</figcaption></figure>
+          <figure><img src="assets/portfolio/grad-documentary-bw.jpg" alt="Black and white candid portrait of a graduate looking back" loading="lazy"><figcaption>Graduation · between frames</figcaption></figure>
+          <figure><img src="assets/portfolio/grad-hat-toss.jpg" alt="Graduate throwing her cap into the air" loading="lazy"><figcaption>Graduation · the release</figcaption></figure>
+          <figure><img src="assets/portfolio/graduation-outdoor.jpg" alt="Graduate seated outside with flowers in her cap and gown" loading="lazy"><figcaption>Graduation · quiet confidence</figcaption></figure>
+          <figure><img src="assets/portfolio/grad-selfie.jpg" alt="Graduate taking a selfie with someone she loves" loading="lazy"><figcaption>Graduation · with your people</figcaption></figure>
+          <figure><img src="assets/portfolio/grad-portrait.jpg" alt="Graduate smiling in her cap and gown after the ceremony" loading="lazy"><figcaption>Graduation · the ceremony portrait</figcaption></figure>
+          <figure><img src="assets/portfolio/grad-flowers.jpg" alt="Graduate holding flowers in a blue dress" loading="lazy"><figcaption>Graduation · flowers after the ceremony</figcaption></figure>
+        </div>
+        <div class="content collection-heading">
+          <p class="eyebrow" style="color:#886820">Growing families · selected gallery</p>
+          <h3>The milestones between the big events.</h3>
+          <p>Relaxed sessions for the chapters that happen at home, in the studio and around the people who make them meaningful.</p>
         </div>
         <div class="photo-wall">
           <figure class="narrow"><img src="assets/portfolio/maternity-laugh.jpg" alt="Expectant parents laughing together during a maternity session" loading="lazy"><figcaption>Maternity · real connection</figcaption></figure>
           <figure class="wide"><img src="assets/portfolio/maternity-portrait.jpg" alt="Expectant parents posing together in a neutral studio portrait" loading="lazy"><figcaption>Maternity · quiet portrait</figcaption></figure>
           <figure class="full"><img src="assets/portfolio/family-at-home.jpg" alt="Family of four laughing together at home" loading="lazy"><figcaption>Family at home · the in-between</figcaption></figure>
-          <figure class="narrow tall"><img src="assets/portfolio/grad-portrait.jpg" alt="Graduate smiling in her cap and gown" loading="lazy"><figcaption>Graduation · the portrait</figcaption></figure>
-          <figure class="narrow tall"><img src="assets/portfolio/grad-documentary-bw.jpg" alt="Black and white candid portrait of a graduate" loading="lazy"><figcaption>Graduation · between frames</figcaption></figure>
-          <figure class="narrow tall"><img src="assets/portfolio/grad-selfie.jpg" alt="Graduates celebrating together with a selfie" loading="lazy"><figcaption>Graduation · with your people</figcaption></figure>
-          <figure class="narrow tall"><img src="assets/portfolio/grad-flowers.jpg" alt="Graduate holding flowers in a blue dress" loading="lazy"><figcaption>Graduation · editorial portrait</figcaption></figure>
-          <figure class="narrow tall"><img src="assets/portfolio/grad-hat-toss.jpg" alt="Graduate throwing her cap into the air" loading="lazy"><figcaption>Graduation · the release</figcaption></figure>
+          <figure class="wide"><img src="assets/portfolio/baby-cake.jpg" alt="Baby looking over a first birthday cake" loading="lazy"><figcaption>First birthday · the cake moment</figcaption></figure>
           <figure class="narrow tall"><img src="assets/portfolio/newborn-smile.jpg" alt="Newborn smiling during a studio portrait" loading="lazy"><figcaption>Newborn · a tiny expression</figcaption></figure>
           <figure class="wide"><img src="assets/portfolio/newborn-close.jpg" alt="Sleeping newborn wrapped on a soft cream blanket" loading="lazy"><figcaption>Newborn · quiet details</figcaption></figure>
           <figure class="narrow"><img src="assets/portfolio/baby-laugh.jpg" alt="Baby laughing during a family session" loading="lazy"><figcaption>Baby portrait · all personality</figcaption></figure>

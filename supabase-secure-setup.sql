@@ -138,7 +138,7 @@ values
   ('supabase', 'nc-studio-project', 'configured'),
   ('cloudflare', 'ncstudios', 'configured'),
   ('gmail', 'janelle.lamptey@gmail.com', 'authorisation-required'),
-  ('instagram', '@ncstudiouk', 'authorisation-required'),
+  ('instagram', '@ncstudiouk', 'configured'),
   ('google-drive', 'approved-contract-templates-only', 'authorisation-required')
 on conflict (provider) do update
 set account_identifier = excluded.account_identifier,

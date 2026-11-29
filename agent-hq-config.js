@@ -11,7 +11,7 @@
       supabase:{label:"Supabase",status:"configured",purpose:"Private pipeline and studio records"},
       cloudflare:{label:"Cloudflare",status:"configured",purpose:"Website enquiries and client delivery storage"},
       gmail:{label:"Business Gmail",status:"authorisation-required",purpose:"Draft client replies and follow-ups"},
-      instagram:{label:"Instagram",status:"authorisation-required",purpose:"Draft captions and approved publishing"},
+      instagram:{label:"Instagram",status:"configured",purpose:"Draft captions and approved publishing for @ncstudiouk"},
       googleDrive:{label:"Google Drive",status:"authorisation-required",purpose:"Approved contract templates only"}
     })
   });
